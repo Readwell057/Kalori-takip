@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Proje klasorunu bul
+        run: |
+          P=$(find . -name package.json -not -path "*/node_modules/*" | head -1)
+          if [ -z "$P" ]; then echo "package.json bulunamadi"; ls -R | head -50; exit 1; fi
+          echo "DIR=$(dirname "$P")" >> $GITHUB_ENV
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -15,15 +20,20 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Bagimliliklari kur
+        working-directory: ${{ env.DIR }}
         run: npm install
       - name: Android platformunu ekle
+        working-directory: ${{ env.DIR }}
         run: npx cap add android
       - name: Kamera izni ekle
+        working-directory: ${{ env.DIR }}
         run: |
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
       - name: Web dosyalarini esitle
+        working-directory: ${{ env.DIR }}
         run: npx cap sync android
       - name: Debug APK derle
+        working-directory: ${{ env.DIR }}
         run: |
           cd android
           chmod +x gradlew
@@ -31,4 +41,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: kalori-takip-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
