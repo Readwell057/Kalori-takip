@@ -7,6 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: ZIP varsa ac
+        run: |
+          for z in *.zip; do
+            [ -f "$z" ] && mkdir -p proje && unzip -o "$z" -d proje
+          done
       - name: Proje klasorunu bul
         run: |
           P=$(find . -name package.json -not -path "*/node_modules/*" | head -1)
