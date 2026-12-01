@@ -12,6 +12,7 @@ jobs:
           for z in *.zip; do
             [ -f "$z" ] && mkdir -p proje && unzip -o "$z" -d proje
           done
+          true
       - name: Proje klasorunu bul
         run: |
           P=$(find . -name package.json -not -path "*/node_modules/*" | head -1)
@@ -30,6 +31,9 @@ jobs:
       - name: Android platformunu ekle
         working-directory: ${{ env.DIR }}
         run: npx cap add android
+      - name: Logo ekle
+        working-directory: ${{ env.DIR }}
+        run: cp -r resources/res/. android/app/src/main/res/
       - name: Kamera izni ekle
         working-directory: ${{ env.DIR }}
         run: |
